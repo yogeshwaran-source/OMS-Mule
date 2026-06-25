@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<mule xmlns:http="http://www.mulesoft.org/schema/mule/http"
+      xmlns="http://www.mulesoft.org/schema/mule/core"
+      xmlns:doc="http://www.mulesoft.org/schema/mule/documentation"
+      xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+      xsi:schemaLocation="
+http://www.mulesoft.org/schema/mule/http http://www.mulesoft.org/schema/mule/http/current/mule-http.xsd 
+        http://www.mulesoft.org/schema/mule/core
+        http://www.mulesoft.org/schema/mule/core/current/mule.xsd
+        http://www.mulesoft.org/schema/mule/http
+        http://www.mulesoft.org/schema/mule/http/current/mule-http.xsd">
+
+   <flow name="customer-export-scheduler-flow">
+
+    <!-- Scheduler -->
+    <scheduler>
+        <scheduling-strategy>
+            <cron expression="0 * * * * ?" timeZone="Asia/Kolkata"/>
+        </scheduling-strategy>
+    </scheduler>
+
+    <!-- Trigger Log -->
+    <logger level="INFO"
+            message='#[output application/json --- {
+                event: "SCHEDULER_TRIGGERED",
+                timestamp: now(),
+                correlationId: correlationId default "scheduler-" ++ uuid()
+            }]'/>
+
+    <!-- Before API -->
+    <logger level="INFO"
+            message='#[output application/json --- {
+                event: "CALLING_PROCESS_API",
+                correlationId: correlationId,
+                timestamp: now()
+            }]'/>
+
+    <!-- API Call -->
+    <http:request method="GET"
+                  url="${http.url}/process/export"/>
+
+    <!-- Success -->
+    <logger level="INFO"
+            message='#[output application/json --- {
+                event: "SUCCESS",
+                correlationId: correlationId,
+                timestamp: now()
+            }]'/>
+
+    <!-- Error Handler -->
+    <error-handler>
+
+        <on-error-propagate logException="true">
+
+            <logger level="ERROR"
+                    message='#[output application/json --- {
+                        event: "ERROR",
+                        correlationId: correlationId,
+                        error: error.description,
+                        timestamp: now()
+                    }]'/>
+        </on-error-propagate>
+
+    </error-handler>
+
+</flow>
+
+</mule>

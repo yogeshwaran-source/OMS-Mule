@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<domain:mule-domain
+xmlns:db="http://www.mulesoft.org/schema/mule/db"
+	xmlns:http="http://www.mulesoft.org/schema/mule/http"
+	xmlns:ftp="http://www.mulesoft.org/schema/mule/ftp"
+	        xmlns="http://www.mulesoft.org/schema/mule/core"
+        xmlns:domain="http://www.mulesoft.org/schema/mule/ee/domain"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xmlns:doc="http://www.mulesoft.org/schema/mule/documentation"
+        xsi:schemaLocation="
+http://www.mulesoft.org/schema/mule/db http://www.mulesoft.org/schema/mule/db/current/mule-db.xsd 
+http://www.mulesoft.org/schema/mule/http http://www.mulesoft.org/schema/mule/http/current/mule-http.xsd 
+http://www.mulesoft.org/schema/mule/ftp http://www.mulesoft.org/schema/mule/ftp/current/mule-ftp.xsd 
+               http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd
+               http://www.mulesoft.org/schema/mule/ee/domain http://www.mulesoft.org/schema/mule/ee/domain/current/mule-domain-ee.xsd">
+
+    <!-- configure here resource to be shared within the domain -->
+    <configuration-properties file="config-dev.yaml"/>
+	
+	<http:listener-config name="shared-http-listener-config" doc:name="Global HTTP Config" doc:id="76570fae-c289-49cf-8bd3-e4153fd389d9" basePath="${http.basePath}">
+    	<http:listener-connection host="${http.host}" port="${http.port}" />
+	</http:listener-config>
+	<db:config name="shared-db-config" doc:name="Database Config" doc:id="b7635bd3-17a2-404e-a0db-4d1e4642ca76">
+    <db:mssql-connection
+        host="${db.host}"
+        user="${db.user}"
+        password="${db.password}"
+        databaseName="${db.name}"
+        port="${db.port}">
+        <db:connection-properties>
+            <db:connection-property key="encrypt" value="false"/>
+            <db:connection-property key="trustServerCertificate" value="true"/>
+            <db:connection-property key="integratedSecurity" value="false"/>
+        </db:connection-properties>
+			<db:connection-properties />
+    
+</db:mssql-connection>
+</db:config>
+	<ftp:config name="shared_ftp_config" doc:name="FTP Config" doc:id="bc0249c4-35ff-4361-b843-bef13f512d58" >
+		<ftp:connection transferMode="ASCII" host="0.0.0.0" username="admin" password="admin123" />
+	</ftp:config>
+
+</domain:mule-domain>

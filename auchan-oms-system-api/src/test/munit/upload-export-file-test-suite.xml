@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<mule xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xmlns:munit="http://www.mulesoft.org/schema/mule/munit" xmlns:munit-tools="http://www.mulesoft.org/schema/mule/munit-tools"
+	xmlns="http://www.mulesoft.org/schema/mule/core" xmlns:doc="http://www.mulesoft.org/schema/mule/documentation"
+	xsi:schemaLocation="
+		http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd
+		http://www.mulesoft.org/schema/mule/munit http://www.mulesoft.org/schema/mule/munit/current/mule-munit.xsd
+		http://www.mulesoft.org/schema/mule/munit-tools  http://www.mulesoft.org/schema/mule/munit-tools/current/mule-munit-tools.xsd">
+	<munit:config name="new-test-suite.xml" />
+	<munit:test name="new-test-suite-upload-export-file-system-flowTest" doc:id="a44cb642-671b-4bcd-ae68-a30d8adab135" description="Test">
+		<munit:behavior >
+			<munit-tools:mock-when doc:name="Mock when" doc:id="3cec6f00-e62c-4e99-b71b-e63112671a8d" processor="ftp:write">
+				<munit-tools:with-attributes >
+					<munit-tools:with-attribute whereValue="shared-ftp-config" attributeName="config-ref" />
+					<munit-tools:with-attribute whereValue="#[attributes.headers.fileName]" attributeName="path" />
+					<munit-tools:with-attribute whereValue="CREATE_NEW" attributeName="mode" />
+				</munit-tools:with-attributes>
+			</munit-tools:mock-when>
+		</munit:behavior>
+		<munit:execution >
+			<flow-ref doc:name="Flow-ref to upload-export-file-system-flow" doc:id="b4c8a629-e6b5-41ac-96f4-ee960b6b2d80" name="upload-export-file-system-flow"/>
+		</munit:execution>
+		<munit:validation >
+			<munit-tools:assert-that doc:name="Assert that" doc:id="3dc6e3f6-96ba-4091-a7de-5bca81db5aaa" is="#[MunitTools::notNullValue()]"/>
+		</munit:validation>
+	</munit:test>
+
+
+</mule>

@@ -1,0 +1,20 @@
+env: "DEV"
+
+http:
+  host: "0.0.0.0"
+  port: "8081"
+  basePath: "/api/v1"
+  url : "http://localhost:8081/api/v1"
+
+db:
+  host: "SHKTPSDB002"
+  user: "sa"
+  password: "Shlok123"
+  name: "OMS"
+  port: "1433"
+  
+ftp:
+  host: "0.0.0.0"
+  port: "21"
+  user: "admin"
+  password: "admin123"

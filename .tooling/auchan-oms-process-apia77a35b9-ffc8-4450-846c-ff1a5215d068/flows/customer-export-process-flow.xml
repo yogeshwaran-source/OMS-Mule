@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<mule xmlns:doc="http://www.mulesoft.org/schema/mule/documentation"
+      xmlns:http="http://www.mulesoft.org/schema/mule/http"
+      xmlns:ee="http://www.mulesoft.org/schema/mule/ee/core"
+      xmlns="http://www.mulesoft.org/schema/mule/core" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="
+http://www.mulesoft.org/schema/mule/ee/core http://www.mulesoft.org/schema/mule/ee/core/current/mule-ee.xsd 
+        http://www.mulesoft.org/schema/mule/core
+        http://www.mulesoft.org/schema/mule/core/current/mule.xsd
+        http://www.mulesoft.org/schema/mule/ee/core
+        http://www.mulesoft.org/schema/mule/ee/core/current/mule-ee.xsd
+http://www.mulesoft.org/schema/mule/http http://www.mulesoft.org/schema/mule/http/current/mule-http.xsd">
+	<configuration-properties file="config-dev.yaml"/>
+    <flow name="customer-export-process-flow">
+
+    <error-handler ref="process-error-handler"/>
+
+    <http:listener doc:name="Listener" doc:id="59f2aba2-4ca5-42fa-b627-f59388ca4007" config-ref="shared-http-listener-config" path="/process/export"/>
+		<set-variable
+        variableName="exportFormat"
+        value="#[(attributes.queryParams.format default 'json') as String]"/>
+
+    <!-- Fetch DB Records -->
+
+    <http:request doc:name="Request" doc:id="012a20a5-6421-4cf5-8dd2-7cb9774a2108" url="${http.Url}/internal/customer-orders"/>
+
+    <set-variable
+        variableName="customerOrders"
+        value="#[payload.data default []]"/>
+
+    <set-variable
+        variableName="totalRecords"
+        value="#[sizeOf(vars.customerOrders)]"/>
+
+    <!-- Generate File Name -->
+		<set-variable value="#[payload]" doc:name="Set Variable" doc:id="a9de3190-5fb1-4709-8d5e-ae718fed7b0d" variableName="generatedFileName" />
+		<flow-ref name="generate-export-file-name-subflow"/>
+
+    <!-- Transform -->
+
+    <flow-ref name="transform-export-data-subflow"/>
+
+    <!-- Upload FTP -->
+
+    <http:request doc:name="Request" doc:id="ff11668e-7b51-461c-876d-732bb4c51032" method="POST" url="${http.Url}/internal/ftp/upload">
+			<http:headers ><![CDATA[#[output application/java
+---
+{
+	fileName : vars.fileName
+}]]]></http:headers>
+		</http:request>
+
+    <!-- Final Response -->
+
+    <ee:transform>
+
+        <ee:message>
+
+            <ee:set-payload
+                resource="dwl/process-response.dwl"/>
+
+        </ee:message>
+
+    </ee:transform>
+
+</flow>
+
+</mule>

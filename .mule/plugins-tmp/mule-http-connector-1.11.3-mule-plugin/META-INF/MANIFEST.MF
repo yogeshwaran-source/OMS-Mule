@@ -1,0 +1,17 @@
+Manifest-Version: 1.0
+Archiver-Version: Plexus Archiver
+Created-By: Apache Maven 3.9.15
+Built-By: root
+Build-Jdk: 17.0.18
+Specification-Title: HTTP Connector
+Specification-Version: 1.11.3
+Specification-Vendor: MuleSoft, Inc.
+Implementation-Title: HTTP Connector
+Implementation-Version: 1.11.3
+Implementation-Vendor-Id: org.mule.connectors
+Implementation-Vendor: MuleSoft, Inc.
+Implementation-URL: https://github.com/mulesoft/mule-extensions-parent/m
+ ule-core-modules-parent/mule-http-connector-common/mule-http-connector
+Build-Date: 2026-05-14-04:45:26
+Target-Java-Release-Version: 8
+

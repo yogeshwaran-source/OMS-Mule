@@ -1,0 +1,109 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<domain:mule-domain
+    xmlns="http://www.mulesoft.org/schema/mule/core"
+    xmlns:domain="http://www.mulesoft.org/schema/mule/ee/domain"
+    xmlns:http="http://www.mulesoft.org/schema/mule/http"
+    xmlns:db="http://www.mulesoft.org/schema/mule/db"
+    xmlns:ftp="http://www.mulesoft.org/schema/mule/ftp"
+    xmlns:secure-properties="http://www.mulesoft.org/schema/mule/secure-properties"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="
+http://www.mulesoft.org/schema/mule/db http://www.mulesoft.org/schema/mule/db/current/mule-db.xsd 
+http://www.mulesoft.org/schema/mule/http http://www.mulesoft.org/schema/mule/http/current/mule-http.xsd 
+http://www.mulesoft.org/schema/mule/ftp http://www.mulesoft.org/schema/mule/ftp/current/mule-ftp.xsd 
+        http://www.mulesoft.org/schema/mule/core
+        http://www.mulesoft.org/schema/mule/core/current/mule.xsd
+
+        http://www.mulesoft.org/schema/mule/ee/domain
+        http://www.mulesoft.org/schema/mule/ee/domain/current/mule-domain-ee.xsd
+
+        http://www.mulesoft.org/schema/mule/http
+        http://www.mulesoft.org/schema/mule/http/current/mule-http.xsd
+
+        http://www.mulesoft.org/schema/mule/db
+        http://www.mulesoft.org/schema/mule/db/current/mule-db.xsd
+
+        http://www.mulesoft.org/schema/mule/ftp
+        http://www.mulesoft.org/schema/mule/ftp/current/mule-ftp.xsd
+
+        http://www.mulesoft.org/schema/mule/secure-properties
+        http://www.mulesoft.org/schema/mule/secure-properties/current/mule-secure-properties.xsd">
+
+    <!-- ====================================================== -->
+    <!-- COMMON PROPERTY FILES                                  -->
+    <!-- ====================================================== -->
+
+    <configuration-properties
+        file="config-dev.yaml" />
+
+    <secure-properties:config
+        name="Secure_Properties_Config"
+        file="properties/secure-dev.yaml"
+        key="mysecurekey12345" />
+
+    <!-- ====================================================== -->
+    <!-- SHARED HTTP CONFIG                                     -->
+    <!-- ====================================================== -->
+
+    <http:listener-config
+        name="shared-http-listener-config"
+        basePath="${http.basePath}">
+
+        <http:listener-connection
+            host="${http.host}"
+            port="${http.port}" />
+
+    </http:listener-config>
+
+    <!-- ====================================================== -->
+    <!-- SHARED DATABASE CONFIG                                 -->
+    <!-- ====================================================== -->
+
+    <db:config
+        name="shared-db-config">
+
+        <db:mssql-connection
+            host="${db.host}"
+            port="${db.port}"
+            user="${db.user}"
+            password="${secure::db.password}"
+            databaseName="${db.name}">
+
+            <db:connection-properties>
+
+                <db:connection-property
+                    key="encrypt"
+                    value="false" />
+
+                <db:connection-property
+                    key="trustServerCertificate"
+                    value="true" />
+
+                <db:connection-property
+                    key="integratedSecurity"
+                    value="false" />
+
+            </db:connection-properties>
+
+        </db:mssql-connection>
+
+    </db:config>
+
+    <!-- ====================================================== -->
+    <!-- SHARED FTP CONFIG                                      -->
+    <!-- ====================================================== -->
+
+    <ftp:config
+        name="shared-ftp-config">
+
+        <ftp:connection
+            host="${ftp.host}"
+            port="${ftp.port}"
+            username="${ftp.user}"
+            password="${secure::ftp.password}"
+            transferMode="ASCII" />
+
+    </ftp:config>
+
+</domain:mule-domain>

@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<session version="1.0">
+<refactoring comment="Rename resource &apos;auchan-oms-domain/src/main/resources/properties/secure-dev.properties&apos; to &apos;secure-dev.yaml&apos;" description="Rename resource &apos;secure-dev.properties&apos;" flags="7" id="org.eclipse.ltk.core.refactoring.rename.resource" input="src/main/resources/properties/secure-dev.properties" name="secure-dev.yaml" stamp="1779856863954" updateReferences="true"/>
+</session>

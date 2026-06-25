@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<mule xmlns="http://www.mulesoft.org/schema/mule/core"
+      xmlns:validation="http://www.mulesoft.org/schema/mule/validation"
+      xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+      xsi:schemaLocation="
+http://www.mulesoft.org/schema/mule/validation http://www.mulesoft.org/schema/mule/validation/current/mule-validation.xsd 
+        http://www.mulesoft.org/schema/mule/core
+        http://www.mulesoft.org/schema/mule/core/current/mule.xsd
+        http://www.mulesoft.org/schema/mule/validation
+        http://www.mulesoft.org/schema/mule/validation/current/mule-validation.xsd">
+
+    <sub-flow name="validate-customer-request-subflow">
+
+        <logger
+            level="INFO"
+            message='#[" | Request validation started"]'/>
+
+    </sub-flow>
+
+    <sub-flow name="validate-file-upload-subflow">
+
+        <validation:is-not-null
+            value="#[payload]"
+            message="Payload cannot be empty"/>
+
+        <validation:is-not-null
+            value="#[vars.fileName]"
+            message="File name cannot be empty"/>
+
+    </sub-flow>
+
+</mule>

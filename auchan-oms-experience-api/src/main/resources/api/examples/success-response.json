@@ -1,0 +1,9 @@
+{
+  "status": "SUCCESS",
+  "export": {
+    "format": "JSON",
+    "totalRecords": 120,
+    "fileName": "customer_export_20260524_140000.json"
+  },
+  "message": "Customer export completed successfully"
+}

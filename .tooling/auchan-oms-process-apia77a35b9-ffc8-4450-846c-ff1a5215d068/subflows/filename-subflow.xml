@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<mule xmlns:ee="http://www.mulesoft.org/schema/mule/ee/core"
+      xmlns="http://www.mulesoft.org/schema/mule/core"
+      xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+      xsi:schemaLocation="
+http://www.mulesoft.org/schema/mule/ee/core http://www.mulesoft.org/schema/mule/ee/core/current/mule-ee.xsd 
+        http://www.mulesoft.org/schema/mule/core
+        http://www.mulesoft.org/schema/mule/core/current/mule.xsd
+        http://www.mulesoft.org/schema/mule/ee/core
+        http://www.mulesoft.org/schema/mule/ee/core/current/mule-ee.xsd">
+
+   <sub-flow name="generate-export-file-name-subflow">
+
+    <ee:transform>
+
+        <ee:variables>
+
+            <ee:set-variable variableName="fileName"><![CDATA[
+%dw 2.0
+output text/plain
+
+var format = vars.exportFormat default "json"
+
+---
+"customer_export_" ++
+(now() as String {format: "yyyyMMdd_HHmmss"}) ++
+"." ++
+lower(format)
+            ]]></ee:set-variable>
+
+        </ee:variables>
+
+    </ee:transform>
+
+</sub-flow>
+
+</mule>

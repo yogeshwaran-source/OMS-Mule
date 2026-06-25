@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<mule xmlns:ee="http://www.mulesoft.org/schema/mule/ee/core"
+	xmlns:doc="http://www.mulesoft.org/schema/mule/documentation"
+      xmlns:http="http://www.mulesoft.org/schema/mule/http"
+      xmlns:ftp="http://www.mulesoft.org/schema/mule/ftp"
+      xmlns="http://www.mulesoft.org/schema/mule/core" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="
+http://www.mulesoft.org/schema/mule/ee/core http://www.mulesoft.org/schema/mule/ee/core/current/mule-ee.xsd 
+http://www.mulesoft.org/schema/mule/ftp http://www.mulesoft.org/schema/mule/ftp/current/mule-ftp.xsd 
+        http://www.mulesoft.org/schema/mule/core
+        http://www.mulesoft.org/schema/mule/core/current/mule.xsd
+        http://www.mulesoft.org/schema/mule/ftp
+        http://www.mulesoft.org/schema/mule/ftp/current/mule-ftp.xsd
+http://www.mulesoft.org/schema/mule/http http://www.mulesoft.org/schema/mule/http/current/mule-http.xsd">
+
+    <flow name="upload-export-file-system-flow">
+
+    <http:listener
+        config-ref="shared-http-listener-config"
+        path="/internal/ftp/upload"
+        allowedMethods="POST"/>
+
+   
+
+    <ftp:write
+        config-ref="shared-ftp-config"
+        path="#[attributes.headers.fileName]" mode="CREATE_NEW"/>
+
+    <ee:transform>
+
+        <ee:message>
+
+            <ee:set-payload
+                resource="dwl/export-response.dwl"/>
+
+        </ee:message>
+
+    </ee:transform>
+	
+	 <error-handler ref="global-error-handler"/>
+	 
+</flow>
+
+</mule>

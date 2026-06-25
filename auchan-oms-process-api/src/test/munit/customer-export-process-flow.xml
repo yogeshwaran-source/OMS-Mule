@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<mule xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xmlns:munit="http://www.mulesoft.org/schema/mule/munit" xmlns:munit-tools="http://www.mulesoft.org/schema/mule/munit-tools"
+	xmlns="http://www.mulesoft.org/schema/mule/core" xmlns:doc="http://www.mulesoft.org/schema/mule/documentation"
+	xsi:schemaLocation="
+		http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd
+		http://www.mulesoft.org/schema/mule/munit http://www.mulesoft.org/schema/mule/munit/current/mule-munit.xsd
+		http://www.mulesoft.org/schema/mule/munit-tools  http://www.mulesoft.org/schema/mule/munit-tools/current/mule-munit-tools.xsd">
+	<munit:config name="new-test-suite.xml" />
+	
+	
+	<!-- ============================================================ -->
+    <!-- TEST 1: Happy path — full flow completes successfully         -->
+    <!-- ============================================================ -->
+    <munit:test name="test-customer-export-default-format"
+                description="Should complete export flow and return transformed payload">
+
+        <munit:behavior>
+
+            <!-- Mock GET /internal/customer-orders -->
+            <munit-tools:mock-when processor="http:request">
+                <munit-tools:with-attributes>
+                    <munit-tools:with-attribute attributeName="doc:id"
+                                                whereValue="012a20a5-6421-4cf5-8dd2-7cb9774a2108"/>
+                </munit-tools:with-attributes>
+                <munit-tools:then-return>
+                    <munit-tools:payload value="#[{
+                        data: [
+                            { orderId: 'ORD-001', customerId: 'CUST-001', amount: 100.00 },
+                            { orderId: 'ORD-002', customerId: 'CUST-002', amount: 200.00 }
+                        ]
+                    }]" mediaType="application/java"/>
+                </munit-tools:then-return>
+            </munit-tools:mock-when>
+
+            <!-- Mock generate-export-file-name-subflow -->
+            <munit-tools:mock-when processor="flow-ref">
+                <munit-tools:with-attributes>
+                    <munit-tools:with-attribute attributeName="name"
+                                                whereValue="generate-export-file-name-subflow"/>
+                </munit-tools:with-attributes>
+                <munit-tools:then-return>
+                    <munit-tools:variables>
+                        <munit-tools:variable key="fileName" value="#['export-20240101.csv']"/>
+                    </munit-tools:variables>
+                </munit-tools:then-return>
+            </munit-tools:mock-when>
+
+            <!-- Mock transform-export-data-subflow -->
+            <munit-tools:mock-when processor="flow-ref">
+                <munit-tools:with-attributes>
+                    <munit-tools:with-attribute attributeName="name"
+                                                whereValue="transform-export-data-subflow"/>
+                </munit-tools:with-attributes>
+                <munit-tools:then-return>
+                    <munit-tools:payload value="#['transformed data']" mediaType="text/plain"/>
+                </munit-tools:then-return>
+            </munit-tools:mock-when>
+
+            <!-- Mock POST /internal/ftp/upload -->
+            <munit-tools:mock-when processor="http:request">
+                <munit-tools:with-attributes>
+                    <munit-tools:with-attribute attributeName="doc:id"
+                                                whereValue="ff11668e-7b51-461c-876d-732bb4c51032"/>
+                </munit-tools:with-attributes>
+                <munit-tools:then-return>
+                    <munit-tools:payload value="#['File uploaded successfully']"
+                                         mediaType="text/plain"/>
+                </munit-tools:then-return>
+            </munit-tools:mock-when>
+
+        </munit:behavior>
+
+        <munit:execution>
+            <flow-ref name="customer-export-process-flow"/>
+        </munit:execution>
+
+        <munit:validation>
+            <munit-tools:assert-that
+                doc:name="exportFormat should be json"
+                expression="#[vars.exportFormat]"
+                is="#[MunitTools::equalTo('json')]"/>
+
+            <munit-tools:assert-that
+                doc:name="Payload should not be null"
+                expression="#[payload]"
+                is="#[MunitTools::notNullValue()]"/>
+        </munit:validation>
+
+    </munit:test>
+
+
+</mule>

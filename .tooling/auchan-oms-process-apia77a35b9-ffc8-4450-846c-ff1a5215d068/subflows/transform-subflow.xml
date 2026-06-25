@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<mule xmlns="http://www.mulesoft.org/schema/mule/core"
+      xmlns:ee="http://www.mulesoft.org/schema/mule/ee/core"
+      xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+      xsi:schemaLocation="
+http://www.mulesoft.org/schema/mule/ee/core http://www.mulesoft.org/schema/mule/ee/core/current/mule-ee.xsd 
+        http://www.mulesoft.org/schema/mule/core
+        http://www.mulesoft.org/schema/mule/core/current/mule.xsd
+        http://www.mulesoft.org/schema/mule/ee/core
+        http://www.mulesoft.org/schema/mule/ee/core/current/mule-ee.xsd">
+
+  <sub-flow name="transform-export-data-subflow">
+
+    <choice>
+
+        <when expression="#[(vars.exportFormat default 'json') == 'json']">
+
+            <ee:transform>
+
+                <ee:message>
+
+                    <ee:set-payload
+                        resource="dwl/transform-json.dwl"/>
+
+                </ee:message>
+
+            </ee:transform>
+
+        </when>
+
+        <otherwise>
+
+            <ee:transform>
+
+                <ee:message>
+
+                    <ee:set-payload
+                        resource="dwl/transform-xml.dwl"/>
+
+                </ee:message>
+
+            </ee:transform>
+
+        </otherwise>
+
+    </choice>
+
+</sub-flow>
+
+</mule>

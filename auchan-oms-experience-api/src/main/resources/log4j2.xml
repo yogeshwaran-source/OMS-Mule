@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Configuration>
+
+    <Appenders>
+
+        <!-- SINGLE LOG FILE (NO ROLLING / NO MULTIPLE FILES) -->
+        <File name="file"
+              fileName="${sys:mule.home}${sys:file.separator}logs${sys:file.separator}auchan-oms-experience-api.log">
+
+            <PatternLayout pattern="%-5p %d [%t] [processor: %X{processorPath}; event: %X{correlationId}] %c: %m%n"/>
+
+        </File>
+
+    </Appenders>
+
+    <Loggers>
+
+        <!-- HTTP related logs -->
+        <AsyncLogger name="org.mule.service.http" level="WARN"/>
+        <AsyncLogger name="org.mule.extension.http" level="WARN"/>
+
+        <!-- Mule internal logger -->
+        <AsyncLogger name="org.mule.runtime.core.internal.processor.LoggerMessageProcessor" level="INFO"/>
+        <AsyncLogger name="org.mule.service.http.netty.impl.server.util.DefaultRequestMatcherRegistry" level="INFO"/>
+
+        <!-- ROOT LOGGER -->
+        <AsyncRoot level="INFO">
+            <AppenderRef ref="file"/>
+        </AsyncRoot>
+
+    </Loggers>
+
+</Configuration>

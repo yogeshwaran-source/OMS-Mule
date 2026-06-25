@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<mule xmlns="http://www.mulesoft.org/schema/mule/core" xmlns:doc="http://www.mulesoft.org/schema/mule/documentation"
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xsi:schemaLocation="http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd">
+	<flow name="system-health-check-flow" doc:id="3f0a5630-7150-4d2c-be87-71b60b0e511d" >
+		<set-payload value='#[{&#10;	application: "auchan-oms-system-api",&#10;    status: "UP",&#10;    timestamp: now()&#10;}]' doc:name="Set Payload" doc:id="033ce038-ee2f-4d61-a495-7e02b9575c44" />
+	</flow>
+</mule>

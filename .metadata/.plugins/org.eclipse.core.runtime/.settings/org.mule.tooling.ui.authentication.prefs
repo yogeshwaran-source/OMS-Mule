@@ -1,0 +1,4 @@
+eclipse.preferences.version=1
+expiration.time=7
+org.mule.tooling.amc.apps={"userProjectMap"\:{"yogesh_mayvel"\:{"auchan-oms-system-api"\:"{\\"applicationName\\"\:\\"auchan-oms-system-api\\",\\"muleRuntime\\"\:\\"4.11.4\:4e-java17\\",\\"properties\\"\:{},\\"deploymentId\\"\:\\"ffa0e3a0-214a-45f2-acea-2ac63622a508\\"}"}}}
+org.mule.tooling.ui.properties.enable.api.dependencies=true

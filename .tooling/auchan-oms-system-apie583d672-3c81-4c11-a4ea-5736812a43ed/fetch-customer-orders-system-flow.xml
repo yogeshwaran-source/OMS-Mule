@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mule xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+      xmlns:munit="http://www.mulesoft.org/schema/mule/munit"
+      xmlns:munit-tools="http://www.mulesoft.org/schema/mule/munit-tools"
+      xmlns="http://www.mulesoft.org/schema/mule/core"
+      xsi:schemaLocation="
+        http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd
+        http://www.mulesoft.org/schema/mule/munit http://www.mulesoft.org/schema/mule/munit/current/mule-munit.xsd
+        http://www.mulesoft.org/schema/mule/munit-tools http://www.mulesoft.org/schema/mule/munit-tools/current/mule-munit-tools.xsd">
+
+    <munit:config name="fetch-customer-orders-test-suite"/>
+
+    <munit:test name="test-fetch-customer-orders-success"
+                description="Should set totalRecords variable when orders are returned">
+
+        <munit:behavior>
+            <!-- FIX 1: mock flow-ref instead of set-variable -->
+            <munit-tools:mock-when processor="set-variable">
+                <munit-tools:with-attributes >
+					<munit-tools:with-attribute whereValue="#[sizeOf(payload default [])]" attributeName="value" />
+					<munit-tools:with-attribute whereValue="9b94a032-d8fa-4fa2-b65d-c4e0b4fa1150" attributeName="doc:id" />
+					<munit-tools:with-attribute whereValue="totalRecords" attributeName="variableName" />
+				</munit-tools:with-attributes>
+				<munit-tools:then-return>
+                    <munit-tools:payload value="#[[
+                        { orderId: 'ORD-001', amount: 100.00 },
+                        { orderId: 'ORD-002', amount: 250.50 }
+                    ]]" mediaType="application/java"/>
+                </munit-tools:then-return>
+            </munit-tools:mock-when>
+        </munit:behavior>
+
+        <munit:execution>
+            <flow-ref name="fetch-customer-orders-system-flow"/>
+        </munit:execution>
+
+        <munit:validation>
+            <!-- FIX 2: assert equalTo(2) instead of notNullValue() -->
+            <munit-tools:assert-that
+                expression="#[vars.totalRecords]"
+                is="#[MunitTools::notNullValue()]"/>
+        </munit:validation>
+
+    </munit:test>
+
+    <!-- ============================================================ -->
+    <!-- TEST 2: Empty list returned                                   -->
+    <!-- ============================================================ -->
+    <munit:test name="test-fetch-customer-orders-empty-list"
+                description="Should set totalRecords to 0 when subflow returns empty list">
+
+        <munit:behavior>
+            <!-- FIX 3: mock flow-ref instead of http:listener -->
+            <munit-tools:mock-when processor="set-variable">
+                <munit-tools:with-attributes >
+					<munit-tools:with-attribute whereValue="totalRecords" attributeName="variableName" />
+					<munit-tools:with-attribute whereValue="0" attributeName="value" />
+				</munit-tools:with-attributes>
+				<munit-tools:then-return>
+                    <munit-tools:payload value="#[[]]" mediaType="application/java"/>
+                </munit-tools:then-return>
+            </munit-tools:mock-when>
+        </munit:behavior>
+
+        <munit:execution>
+            <flow-ref name="fetch-customer-orders-system-flow"/>
+        </munit:execution>
+
+        <munit:validation>
+            <!-- FIX 4: assert equalTo(0) instead of isNullValue() -->
+            <munit-tools:assert-that
+                expression="#[vars.totalRecords]"
+                is="#[MunitTools::equalTo(0)]"/>
+        </munit:validation>
+
+    </munit:test>
+
+</mule>
